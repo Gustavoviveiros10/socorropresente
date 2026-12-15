@@ -28,7 +28,7 @@ window.SP_CONFIG = {
   WHATSAPP_URL: "https://chat.whatsapp.com/EndlOMvXSzQENBRWj8NNNy",
   TIKTOK_URL: "https://www.tiktok.com/@socorropresente_",
   INSTAGRAM_URL: "https://www.instagram.com/socorropresente_/",
-  DATA_ATIVA: "blackfriday",        // "blackfriday", "natal", "reveillon" ou ""
+  DATA_ATIVA: "natal",              // "blackfriday", "natal", "reveillon" ou ""
   // Planilha do Google com os produtos (precisa estar compartilhada como "Qualquer pessoa com o link: leitor").
   // Vazio = usa a lista de produtos escrita neste arquivo.
   PLANILHA_CSV: "https://docs.google.com/spreadsheets/d/11rpuoVUHuww_N1V-lMGK54xmziVFB34mPUflzJARCC0/gviz/tq?tqx=out:csv"
@@ -260,6 +260,28 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .flt .dot{width:8px;height:8px;border-radius:50%;background:var(--zap);box-shadow:0 0 0 4px color-mix(in srgb,var(--zap) 25%,transparent)}
 .flt.off{transform:translate(-50%,140%);opacity:0;pointer-events:none}
 
+/* Movimento (motions) */
+@keyframes mvSobe{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes mvPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes mvBrilho{0%{transform:translateX(-120%)}60%,100%{transform:translateX(220%)}}
+@keyframes mvSeta{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@keyframes mvPulso{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--zap) 70%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+.hero .kicker,.hero h1,.hero .sub,.hero .lojas,.hero .conc{animation:mvSobe .7s cubic-bezier(.2,.7,.2,1) both}
+.hero h1{animation-delay:.08s}.hero .sub{animation-delay:.16s}.hero .lojas{animation-delay:.24s}.hero .conc{animation-delay:.2s}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.surge{animation:mvSobe .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(min(var(--i,0),12) * 45ms)}
+.card .ft{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.card:hover .ft{transform:translateY(-4px);box-shadow:0 18px 30px -18px rgba(0,0,0,.35)}
+.card:active .ft{transform:scale(.98)}
+.conta .box.in .d{animation:mvPop .7s cubic-bezier(.2,.8,.2,1) both}
+.conta .box::before{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.14),transparent);animation:mvBrilho 4.5s ease-in-out 1s infinite;pointer-events:none}
+.aviso .seta,.go .ar{display:inline-flex;animation:mvSeta 1.6s ease-in-out infinite}
+.btn-sm .dot{animation:mvPulso 1.8s ease-out infinite}
+.pessoa:hover{transform:translateY(-2px)}
+.seg button:active,.conta button:active,.go:active{transform:scale(.97)}
+.go,.conta button{transition:filter .15s,transform .15s}
+@media (prefers-reduced-motion: reduce){*,*::before{animation:none!important}.rv{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* Ajustes para a Bricolage (sem itálico verdadeiro: destaque só pela cor) */
@@ -402,7 +424,7 @@ html.travado{overflow:hidden}
       <ul>
         <li>De 3 a 5 achados por dia, um por mensagem.</li>
         <li>Só a gente posta: sem conversa paralela, sem spam.</li>
-        <li>Na Black Friday e no Natal, aviso na hora em que o preço cai.</li>
+        <li>No Natal e no Réveillon, aviso na hora em que o preço cai.</li>
       </ul>
       <a class="cta zapLink" data-local="bloco_grupo" href="#" target="_blank" rel="noopener">Entrar no grupo <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
@@ -462,7 +484,7 @@ window.SP_PRODUTOS = [
 window.SP_GUIAS = [
   {k:"Amigo secreto", t:"Até R$ 30 sem cara de lembrancinha", p:"amigo-secreto", preco:"30", tom:"g1"},
   {k:"Sogra", t:"Pra sogra que diz que não precisa de nada", p:"sogra", preco:"", tom:"g2"},
-  {k:"Black Friday", t:"O que vale esperar até dia 27", data:"blackfriday", tom:"g3"},
+  {k:"Natal", t:"Presentes que salvam a ceia", data:"natal", tom:"g3"},
   {k:"Réveillon", t:"Mala, look e brinde da virada", data:"reveillon", tom:"g4"}
 ];
 </script>
@@ -541,6 +563,7 @@ function SP_START(){
     var u=new URLSearchParams();if(est.pessoa)u.set("p",est.pessoa);if(est.preco)u.set("preco",est.preco);if(est.data)u.set("data",est.data);
     try{history.replaceState(null,"",location.pathname+(u.toString()?"?"+u:"")+location.hash);}catch(e){}
     if(rolar)document.getElementById("lista-sec").scrollIntoView({behavior:"smooth",block:"start"});
+    document.querySelectorAll("#lista .card").forEach(function(el,i){el.classList.add("surge");el.style.setProperty("--i",i);});
   }
   document.querySelectorAll(".ordem button").forEach(function(b){b.onclick=function(){est.ordem=b.getAttribute("data-o");track("ordem_vitrine",{ordem:est.ordem});render(false);};});
 
@@ -631,6 +654,11 @@ function SP_START(){
   addEventListener("scroll",onS,{passive:true});
   if("IntersectionObserver" in window)new IntersectionObserver(function(es){es.forEach(function(e){perto=e.isIntersecting;onS();});}).observe(grupo);
   render(false);onS();
+  /* Movimento: seções aparecem ao rolar */
+  (function(){var alvos=document.querySelectorAll("main .sec, .conta .box");
+    if(!("IntersectionObserver" in window)){alvos.forEach(function(e){e.classList.add("in");});return;}
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{rootMargin:"0px 0px -8% 0px"});
+    alvos.forEach(function(e){if(e.classList.contains("sec"))e.classList.add("rv");io.observe(e);});})();
   if(q.get("produto")) abrir(q.get("produto"),"link_direto",false);
   track("vitrine_carregada",{filtro_inicial:cat()});
 }
